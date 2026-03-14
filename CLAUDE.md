@@ -26,6 +26,17 @@ Keep this managed block so 'openspec update' can refresh the instructions.
 - Iterate: visual feedback loop → unit testing → end-to-end testing
 - Code should provide learner's value — educational doc comments that teach Flutter, SRS, and architecture patterns
 
+## Repo Purpose
+
+Version reusable Claude Code guidance plus the current Codex baseline snapshot for this environment.
+
+## Codex Baseline Rules
+
+- Keep reusable Codex config snapshots in `codex/`.
+- If a workflow or doc references a skill, the matching `skills/<name>/SKILL.md` must exist in this repo.
+- Do not commit auth files, history logs, sqlite files, or other machine-only Codex state.
+- Update `README.md` when the Codex baseline changes materially.
+
 ## Git Hooks (Husky)
 
 Run `npm install` to activate hooks via the `prepare` script.

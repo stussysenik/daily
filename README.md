@@ -12,7 +12,7 @@
 
 ---
 
-Personal Claude Code dev environment with 14 skills, 6 summary commands, FlowDeck integration, and semantic releases. Drop it into any project and get a batteries-included coding assistant with opinionated defaults for Flutter, React, SwiftUI, deployment, testing, and design review.
+Personal Claude Code and Codex dev environment with 14 local skills, 6 summary commands, FlowDeck integration, semantic releases, and a vendored snapshot of the current Codex baseline. Drop it into any project and get a batteries-included coding assistant with opinionated defaults for Flutter, React, SwiftUI, deployment, testing, and design review.
 
 ```sh
 git clone https://github.com/stussysenik/daily.git && cd daily && npm install
@@ -54,21 +54,39 @@ Pick your editor, follow the steps, and you're good to go.
 
 ### OpenAI Codex CLI
 
-Config lives at `.codex/config.toml` (project-level) or `~/.codex/config.toml` (user-level). CLI flags override both.
+Live Codex config lives at `~/.codex/config.toml`. This repo snapshots the reusable shape at `codex/config.toml.example`. Copy the relevant pieces into `.codex/config.toml` for a project-local override or into `~/.codex/config.toml` for a user-level default.
 
 ```toml
-# .codex/config.toml
-model = "o4-mini"
-approval_policy = "on-request"
+# codex/config.toml.example
+model = "gpt-5.4"
+model_reasoning_effort = "xhigh"
 
-[mcp_servers.context7]
-command = "npx"
-args = ["-y", "@upstash/context7-mcp"]
+[projects."/absolute/path/to/work-repo"]
+trust_level = "trusted"
+
+[projects."/absolute/path/to/experimental-repo"]
+trust_level = "untrusted"
+
+[notice.model_migrations]
+"gpt-5.2-codex" = "gpt-5.3-codex"
 ```
 
-> **Tip:** Project config takes precedence over user config. CLI flags override everything.
+> **Tip:** The live local baseline currently uses `gpt-5.4` with `xhigh` reasoning effort plus per-project trust entries. The committed example keeps that structure but replaces machine-specific paths with placeholders.
 
 See the full [Codex config reference](https://developers.openai.com/codex/config-reference/) for all options.
+
+## Codex Baseline
+
+The repo now carries the Codex-resident part of the current local baseline:
+
+- `codex/config.toml.example` captures the current reusable shape of `~/.codex/config.toml`
+- `skills/land/` vendors the landing workflow skill
+- `skills/react-doctor/` vendors the React diagnostics skill
+- `scripts/sync-skills.sh` mirrors those vendored skills back into local Codex homes when needed
+
+```sh
+bash scripts/sync-skills.sh
+```
 
 ### Zed
 
@@ -112,7 +130,7 @@ Allowed types: `feat` `fix` `docs` `style` `refactor` `perf` `test` `build` `ci`
 
 ## Skills
 
-Fourteen built-in skills covering mobile, web, deployment, testing, and design review.
+The wider local workflow currently uses fourteen skills across Claude, Codex, and local agent homes. This repo vendors the two skills that are currently present in `~/.codex/skills` so the Codex baseline is reproducible instead of implicit.
 
 | Skill | Domain | Trigger |
 |-------|--------|---------|
