@@ -12,6 +12,35 @@
 
 Personal Claude Code dev environment with 14 skills, 6 summary commands, FlowDeck integration, and semantic releases. Drop it into any project and get a full-stack coding assistant with opinionated defaults for Flutter, React, SwiftUI, deployment, testing, and design review.
 
+## Setup
+
+```sh
+npm install
+```
+
+This activates [Husky](https://typicode.github.io/husky/) git hooks via the `prepare` script — no extra config needed.
+
+## Git Hooks
+
+| Hook | Purpose |
+|------|---------|
+| `pre-commit` | Scans staged files for leaked secrets (AWS keys, GitHub tokens, private keys, Stripe/Slack/SendGrid keys, generic API keys) |
+| `commit-msg` | Enforces [Conventional Commits](https://www.conventionalcommits.org/) via commitlint |
+
+Commit format: `type(scope): description`
+
+Allowed types: `feat` `fix` `docs` `style` `refactor` `perf` `test` `build` `ci` `chore` `revert`
+
+> **Tip:** If blocked by a false positive, use `git commit --no-verify` to bypass.
+
+## Versioning
+
+- Pre-release dev scheme: versions follow `0.x.y-dev.N` (e.g., `0.1.0-dev.1`)
+- `feat:` commits trigger a **minor** bump, `fix:` and `perf:` trigger a **patch** bump
+- Breaking changes bump **minor** (capped at `0.x`) until stable `1.0.0`
+- Releases are triggered manually via `workflow_dispatch` in GitHub Actions
+- Do **not** manually edit `version` in `package.json` — semantic-release manages it
+
 ## Skills
 
 | Skill | Domain | Trigger |
