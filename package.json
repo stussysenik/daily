@@ -1,0 +1,10 @@
+{
+  "name": "daily",
+  "version": "0.0.0-semantically-released",
+  "private": true,
+  "description": "Pocket dev environment stamp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stussysenik/daily.git"
+  }
+}
