@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# pre-commit hook: Secret Leak Detection
+# Scans staged files for API keys, tokens, and secrets before allowing commit.
+# Bypass with: git commit --no-verify (use only for confirmed false positives)
+
+set -euo pipefail
+
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACMR 2>/dev/null || true)
+
+if [ -z "$STAGED_FILES" ]; then
+  exit 0
+fi
+
+# Secret patterns (perl-compatible regex)
+PATTERNS=(
+  # AWS
+  'AKIA[0-9A-Z]{16}'
+  # GitHub tokens
+  'gh[ps]_[A-Za-z0-9_]{36,}'
+  'gho_[A-Za-z0-9_]{36,}'
+  'ghr_[A-Za-z0-9_]{36,}'
+  'github_pat_[A-Za-z0-9_]{22,}'
+  # Generic secrets
+  '(?i)(?:api[_-]?key|api[_-]?secret|access[_-]?token|auth[_-]?token|secret[_-]?key)\s*[:=]\s*["\x27]?[A-Za-z0-9_\-]{16,}["\x27]?'
+  # Private keys
+  '-----BEGIN\s+(RSA|DSA|EC|OPENSSH|PGP)\s+PRIVATE\s+KEY-----'
+  # Bearer tokens
+  '(?i)bearer\s+[A-Za-z0-9_\-\.]{20,}'
+  # Slack tokens
+  'xox[baprs]-[0-9]{10,}-[A-Za-z0-9]+'
+  # Stripe keys
+  '(?:sk|pk)_(?:test|live)_[A-Za-z0-9]{20,}'
+  # SendGrid
+  'SG\.[A-Za-z0-9_\-]{22,}\.[A-Za-z0-9_\-]{22,}'
+  # Generic password in config
+  '(?i)(?:password|passwd|pwd)\s*[:=]\s*["\x27][^\s"'\'']{8,}["\x27]'
+)
+
+FOUND=0
+
+for FILE in $STAGED_FILES; do
+  # Skip binary and lock files
+  case "$FILE" in
+    *.lock|*.png|*.jpg|*.jpeg|*.gif|*.ico|*.woff|*.woff2|*.ttf|*.eot|*.pdf|*.zip|*.gz|*.tar|*.bin|package-lock.json|yarn.lock|pnpm-lock.yaml)
+      continue
+      ;;
+  esac
+
+  # Get staged content (not working tree)
+  CONTENT=$(git show ":$FILE" 2>/dev/null || true)
+  if [ -z "$CONTENT" ]; then
+    continue
+  fi
+
+  for PATTERN in "${PATTERNS[@]}"; do
+    MATCHES=$(echo "$CONTENT" | perl -nle "print \"$FILE:\$.: \$&\" if /$PATTERN/" 2>/dev/null || true)
+    if [ -n "$MATCHES" ]; then
+      if [ "$FOUND" -eq 0 ]; then
+        echo ""
+        echo "=========================================="
+        echo "  SECRET LEAK DETECTED - COMMIT BLOCKED"
+        echo "=========================================="
+        echo ""
+      fi
+      FOUND=1
+      echo "$MATCHES"
+      echo ""
+    fi
+  done
+done
+
+if [ "$FOUND" -ne 0 ]; then
+  echo "------------------------------------------"
+  echo "Remove the secrets above before committing."
+  echo "False positive? Use: git commit --no-verify"
+  echo "------------------------------------------"
+  exit 1
+fi

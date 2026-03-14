@@ -26,6 +26,24 @@ Keep this managed block so 'openspec update' can refresh the instructions.
 - Iterate: visual feedback loop → unit testing → end-to-end testing
 - Code should provide learner's value — educational doc comments that teach Flutter, SRS, and architecture patterns
 
+## Git Hooks (Husky)
+
+Run `npm install` to activate hooks via the `prepare` script.
+
+- **commit-msg hook**: Enforces [Conventional Commits](https://www.conventionalcommits.org/) via commitlint.
+  Format: `type(scope): description` — e.g., `feat: add login page`, `fix(auth): handle expired tokens`
+  Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`
+- **pre-commit hook**: Scans staged files for leaked secrets (AWS keys, GitHub tokens, private keys, Stripe/Slack/SendGrid keys, generic API keys).
+  If blocked by a false positive, use `git commit --no-verify` to bypass.
+
+## Versioning Strategy
+
+- Pre-release dev scheme: versions follow `0.x.y-dev.N` (e.g., `0.1.0-dev.1`)
+- semantic-release auto-bumps based on commit types (`feat:` = minor, `fix:` = patch)
+- Breaking changes = minor bumps (capped at 0.x) until stable release
+- Do NOT manually edit `version` in `package.json` — semantic-release manages it
+- Release workflow is triggered manually via `workflow_dispatch`
+
 ## Plan Diagrams — Dispatch Registry
 
 Every plan MUST include ONE mermaid diagram after the Context section. Pick the diagram using first-match:
