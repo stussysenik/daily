@@ -189,6 +189,12 @@ The `CLAUDE.md` encodes a **visual-first feedback loop** (see the [Architecture]
 4. **Test** — unit tests, then end-to-end tests
 5. **Ship** — semantic commits trigger automated releases
 
+## Docs
+
+| Guide | Description |
+|-------|-------------|
+| [Worktrees & Parallel Workflow](docs/worktrees.md) | Git worktrees, merge vs rebase, squash merge strategy, and patterns for running 3–5 Claude Code sessions in parallel |
+
 ## License
 
 [MIT](LICENSE)
